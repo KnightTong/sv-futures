@@ -1,0 +1,1 @@
+ALTER TABLE `event_sync_runs` ADD `source_results_json` text DEFAULT '[]' NOT NULL;
