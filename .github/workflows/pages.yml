@@ -1,0 +1,82 @@
+name: Futures Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23,48 8 * * 1-5'
+    - cron: '28 9,11 * * 1-5'
+permissions: {}
+concurrency:
+  group: futures-pages
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      active: ${{ steps.calendar.outputs.active }}
+      healthy: ${{ steps.audit.outputs.healthy }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: calendar
+        run: |
+          node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
+          import {isExchangeTradingDay} from './app/trading-calendar.ts';
+          const today = new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+          console.log('active='+(process.env.GITHUB_EVENT_NAME!=='schedule'||isExchangeTradingDay(today)));
+          NODE
+      - if: steps.calendar.outputs.active == 'true'
+        run: |
+          npm test
+          bash scripts/state.sh restore
+          npm run update
+          bash scripts/state.sh save
+          npm run build
+      - id: audit
+        if: steps.calendar.outputs.active == 'true'
+        run: |
+          if node scripts/check.mjs; then
+            echo 'healthy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'healthy=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.calendar.outputs.active == 'true' && vars.ENABLE_PAGES != 'true'
+        with:
+          name: sv-futures-dashboard
+          path: dist
+          retention-days: 5
+      - if: steps.calendar.outputs.active == 'true' && vars.ENABLE_PAGES != 'true' && steps.audit.outputs.healthy != 'true'
+        run: |
+          echo '::error::行情或预测未通过核验，已保留私有构建结果。'
+          exit 1
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.calendar.outputs.active == 'true' && vars.ENABLE_PAGES == 'true'
+        with:
+          path: dist
+  deploy:
+    needs: collect
+    if: needs.collect.outputs.active == 'true' && vars.ENABLE_PAGES == 'true'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
+      - if: needs.collect.outputs.healthy != 'true'
+        run: |
+          echo '::error::行情或快照未通过完整核验，请查看 collect 摘要。'
+          exit 1
