@@ -1,3 +1,4 @@
+import {readPublished} from "./static-data";
 import {latestExpectedTradingDate} from "./trading-calendar";
 import { type Product } from "./instruments";
 import type { AluminumRow, TrainingReport } from "./forecast-engine";
@@ -31,7 +32,7 @@ export type ForecastBundle = Awaited<ReturnType<typeof reconcileScores>> & {
   notice?:string; held?:boolean;
 };
 export async function readMarket(code: Product = "AL") {
-  const response = await fetch("./data/"+code+".json", {cache:"no-store"});
+  const response = await readPublished("./data/"+code+".json", {cache:"no-store"});
   if(!response.ok)throw Error("尚未生成该品种数据，请检查 GitHub Actions。");
   const {status:result,bundle}=await response.json();
   if (!result)throw Error("等待首次成功同步");

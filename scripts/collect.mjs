@@ -68,7 +68,7 @@ for(const code of products){
   if(!complete){bundle.held=true;bundle.notice="缺少当期行情或完整快照，已暂停更新。"}
   status.schedule="交易日 16:20 后分轮检查（北京时间）";
   save(code,{status,bundle});
-  const info={code,latest:status.latestDate,points:complete?points.length:0,missing:status.coverage.missing,quality:status.quality.latestStatus,complete};
+  const info={code,snapshotId:bundle.snapshot?.id??null,reused:ready,latest:status.latestDate,points:complete?points.length:0,missing:status.coverage.missing,quality:status.quality.latestStatus,complete};
   result.push(info);
   console.log(JSON.stringify(info));
 }

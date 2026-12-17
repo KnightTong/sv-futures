@@ -1,3 +1,4 @@
+import {readPublished} from "./static-data";
 import {latestExpectedTradingDate} from "./trading-calendar";
 "use client";
 import { useEffect, useState, useRef, useCallback } from "react";
@@ -19,11 +20,11 @@ export function useMarketBoard() {
   const reload = useCallback(async () => {
     const id = ++serial.current;
     try {
-      let response = await fetch("./data/overview.json",{cache:"no-store"});
+      let response = await readPublished("./data/overview.json",{cache:"no-store"});
       if (!response.ok && id===serial.current) {
         await new Promise(resolve=>window.setTimeout(resolve,600));
         if (id!==serial.current) return;
-        response=await fetch("./data/overview.json",{cache:"no-store"});
+        response=await readPublished("./data/overview.json",{cache:"no-store"});
       }
       if (!response.ok) throw new Error();
       const rows: QuoteSummary[] = await response.json();

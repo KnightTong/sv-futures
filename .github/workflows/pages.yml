@@ -40,6 +40,7 @@ jobs:
           npm run update
           bash scripts/state.sh save
           npm run build
+          node scripts/offline.mjs
       - id: audit
         if: steps.calendar.outputs.active == 'true'
         run: |
@@ -52,7 +53,7 @@ jobs:
         if: steps.calendar.outputs.active == 'true' && vars.ENABLE_PAGES != 'true'
         with:
           name: sv-futures-dashboard
-          path: dist
+          path: offline
           retention-days: 5
       - if: steps.calendar.outputs.active == 'true' && vars.ENABLE_PAGES != 'true' && steps.audit.outputs.healthy != 'true'
         run: |

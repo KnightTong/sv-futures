@@ -4,7 +4,7 @@
 
 ## 当前运行模式
 
-默认仅在私有仓库执行收盘采集、计算、存档和构建。在 Actions → Futures Pages 查看核验和下载私有的 sv-futures-dashboard 压缩包，解压后使用本地 HTTP 服务器打开。可从 main 手动 Run workflow 补检。缺失或未核验会令本次运行标红，私有构建保留 5 天。数据库单独保存在 market-state 分支。
+默认仅在私有仓库执行收盘采集、计算、存档和构建。在 Actions → Futures Pages 查看核验和下载私有的 sv-futures-dashboard 压缩包，解压后直接打开 SV-Futures.html，离线版仅展示生成时保存的快照。可从 main 手动 Run workflow 补检。缺失或未核验会令本次运行标红，私有构建保留 5 天。数据库单独保存在 market-state 分支。
 
 ## 启用同仓 Pages
 

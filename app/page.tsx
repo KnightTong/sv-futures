@@ -1,3 +1,4 @@
+import {readPublished} from "./static-data";
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
@@ -677,7 +678,7 @@ function Terminal({code,board,horizon,setHorizon,view,setView,inputs,onChange}: 
     setCheckingEvents(true);
     setEventError("");
     try {
-      const response=await fetch("./data/events.json",{cache:"no-store"});
+      const response=await readPublished("./data/events.json",{cache:"no-store"});
       if(!response.ok)throw Error("新闻快照尚不可用");
       const data=await response.json() as EventApiResponse;
       if(!data.summary||!data.events)throw Error("没有可用的新闻记录");
