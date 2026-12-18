@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -49,23 +50,23 @@ jobs:
           else
             echo 'healthy=false' >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/upload-artifact@v4
-        if: steps.calendar.outputs.active == 'true' && vars.ENABLE_PAGES != 'true'
+      - uses: actions/upload-artifact@v6
+        if: steps.calendar.outputs.active == 'true'
         with:
           name: sv-futures-dashboard
           path: offline
           retention-days: 5
-      - if: steps.calendar.outputs.active == 'true' && vars.ENABLE_PAGES != 'true' && steps.audit.outputs.healthy != 'true'
+      - if: steps.calendar.outputs.active == 'true' && (github.event.repository.private || vars.ENABLE_PAGES == 'false') && steps.audit.outputs.healthy != 'true'
         run: |
-          echo '::error::行情或预测未通过核验，已保留私有构建结果。'
+          echo '::error::行情或预测未通过核验，已保留离线看板。'
           exit 1
       - uses: actions/upload-pages-artifact@v4
-        if: steps.calendar.outputs.active == 'true' && vars.ENABLE_PAGES == 'true'
+        if: steps.calendar.outputs.active == 'true' && github.event.repository.private == false && vars.ENABLE_PAGES != 'false'
         with:
           path: dist
   deploy:
     needs: collect
-    if: needs.collect.outputs.active == 'true' && vars.ENABLE_PAGES == 'true'
+    if: needs.collect.outputs.active == 'true' && github.event.repository.private == false && vars.ENABLE_PAGES != 'false'
     permissions:
       pages: write
       id-token: write
